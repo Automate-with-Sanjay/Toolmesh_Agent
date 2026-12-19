@@ -1,0 +1,50 @@
+[
+  {
+    "n_tools": 55,
+    "num_queries": 25,
+    "top_k": 6,
+    "flat_prompt_tokens": 7798,
+    "toolmesh_hydrated_tokens_avg": 908.2,
+    "token_reduction_pct": 88.35,
+    "dense_only_recall_at_k": 100.0,
+    "toolmesh_recall_at_k": 100.0,
+    "dense_only_top1_precision": 100.0,
+    "toolmesh_top1_precision": 100.0,
+    "dense_chain_recall": 100.0,
+    "toolmesh_chain_recall": 100.0,
+    "dense_latency_ms_avg": 0.48,
+    "toolmesh_latency_ms_avg": 4.6
+  },
+  {
+    "n_tools": 500,
+    "num_queries": 30,
+    "top_k": 6,
+    "flat_prompt_tokens": 71169,
+    "toolmesh_hydrated_tokens_avg": 875.4,
+    "token_reduction_pct": 98.77,
+    "dense_only_recall_at_k": 100.0,
+    "toolmesh_recall_at_k": 100.0,
+    "dense_only_top1_precision": 100.0,
+    "toolmesh_top1_precision": 100.0,
+    "dense_chain_recall": 100.0,
+    "toolmesh_chain_recall": 100.0,
+    "dense_latency_ms_avg": 0.64,
+    "toolmesh_latency_ms_avg": 10.49
+  },
+  {
+    "n_tools": 1000,
+    "num_queries": 30,
+    "top_k": 6,
+    "flat_prompt_tokens": 142386,
+    "toolmesh_hydrated_tokens_avg": 876.3,
+    "token_reduction_pct": 99.38,
+    "dense_only_recall_at_k": 100.0,
+    "toolmesh_recall_at_k": 100.0,
+    "dense_only_top1_precision": 100.0,
+    "toolmesh_top1_precision": 100.0,
+    "dense_chain_recall": 100.0,
+    "toolmesh_chain_recall": 100.0,
+    "dense_latency_ms_avg": 0.77,
+    "toolmesh_latency_ms_avg": 17.93
+  }
+]

@@ -1,0 +1,3500 @@
+{
+  "info": {
+    "_postman_id": "7f3f2c4a-8c2e-4f0b-9d1a-paypal55toolmesh",
+    "name": "PayPal Enterprise API Collection (55 Endpoints)",
+    "description": "Curated 55-endpoint PayPal REST API Postman v2.1 collection covering Invoicing, Payments, Disputes, Reporting, Payouts, Subscriptions, Customers, and Webhooks/Catalog.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Invoicing",
+      "item": [
+        {
+          "name": "Create Draft Invoice",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v2/invoicing/invoices",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v2",
+                "invoicing",
+                "invoices"
+              ]
+            },
+            "description": "Create a draft PayPal invoice for a recipient email with amount, currency, and memo before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recipient_email\": \"alice@example.com\",\n  \"amount\": 50.0,\n  \"currency\": \"USD\",\n  \"item_name\": \"Consulting Services\",\n  \"note\": \"Thank you for your business\"\n}"
+            }
+          },
+          "x_toolmesh": {
+            "tool_id": "create_draft_invoice",
+            "description": "Create a draft PayPal invoice for a recipient email with amount, currency, and memo before sending.",
+            "parameters": [
+              {
+                "name": "recipient_email",
+                "type": "string",
+                "required": true,
+                "description": "Customer email address to bill",
+                "example": "alice@example.com"
+              },
+              {
+                "name": "amount",
+                "type": "number",
+                "required": true,
+                "description": "Invoice total amount",
+                "example": 50.0
+              },
+              {
+                "name": "currency",
+                "type": "string",
+                "required": false,
+                "default": "USD",
+                "description": "3-letter ISO currency code",
+                "example": "USD"
+              },
+              {
+                "name": "item_name",
+                "type": "string",
+                "required": false,
+                "default": "Consulting Services",
+                "description": "Line item title",
+                "example": "Consulting Services"
+              },
+              {
+                "name": "note",
+                "type": "string",
+                "required": false,
+                "description": "Optional note to recipient",
+                "example": "Thank you for your business"
+              }
+            ],
+            "risk_tier": "WRITE_SAFE",
+            "dependencies": [],
+            "tags": [
+              "invoice",
+              "draft",
+              "billing"
+            ],
+            "examples": [
+              "Create an invoice for $50 to alice@example.com",
+              "Draft a bill for a client"
+            ]
+          }
+        },
+        {
+          "name": "Send Invoice",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v2/invoicing/invoices/:invoice_id/send",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v2",
+                "invoicing",
+                "invoices",
+                ":invoice_id",
+                "send"
+              ],
+              "variable": [
+                {
+                  "key": "invoice_id",
+                  "value": "INV-1006",
+                  "description": "Draft invoice ID (e.g. INV-1006)"
+                }
+              ]
+            },
+            "description": "Send an existing draft PayPal invoice by invoice_id to notify the recipient for payment.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"send_to_recipient\": true,\n  \"subject\": \"Invoice from Merchant\"\n}"
+            }
+          },
+          "x_toolmesh": {
+            "tool_id": "send_invoice",
+            "description": "Send an existing draft PayPal invoice by invoice_id to notify the recipient for payment.",
+            "parameters": [
+              {
+                "name": "invoice_id",
+                "type": "string",
+                "required": true,
+                "description": "Draft invoice ID (e.g. INV-1006)",
+                "example": "INV-1006"
+              },
+              {
+                "name": "send_to_recipient",
+                "type": "boolean",
+                "required": false,
+                "default": true,
+                "description": "Email payment link to recipient",
+                "example": true
+              },
+              {
+                "name": "subject",
+                "type": "string",
+                "required": false,
+                "description": "Custom email subject",
+                "example": "Invoice from Merchant"
+              }
+            ],
+            "risk_tier": "WRITE_FINANCIAL",
+            "dependencies": [
+              "create_draft_invoice"
+            ],
+            "tags": [
+              "invoice",
+              "send",
+              "billing",
+              "email"
+            ],
+            "examples": [
+              "Send an invoice for $50 to alice@example.com",
+              "Dispatch draft invoice INV-1006"
+            ]
+          }
+        },
+        {
+          "name": "Send Invoice Reminder",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v2/invoicing/invoices/:invoice_id/remind",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v2",
+                "invoicing",
+                "invoices",
+                ":invoice_id",
+                "remind"
+              ],
+              "variable": [
+                {
+                  "key": "invoice_id",
+                  "value": "INV-1002",
+                  "description": "Sent invoice ID"
+                }
+              ]
+            },
+            "description": "Send a payment reminder email for an unpaid sent invoice.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subject\": \"Payment Reminder\"\n}"
+            }
+          },
+          "x_toolmesh": {
+            "tool_id": "send_invoice_reminder",
+            "description": "Send a payment reminder email for an unpaid sent invoice.",
+            "parameters": [
+              {
+                "name": "invoice_id",
+                "type": "string",
+                "required": true,
+                "description": "Sent invoice ID",
+                "example": "INV-1002"
+              },
+              {
+                "name": "subject",
+                "type": "string",
+                "required": false,
+                "description": "Reminder subject line",
+                "example": "Payment Reminder"
+              }
+            ],
+            "risk_tier": "WRITE_SAFE",
+            "dependencies": [
+              "list_invoices"
+            ],
+            "tags": [
+              "invoice",
+              "reminder",
+              "follow_up"
+            ],
+            "examples": [
+              "Remind customer about unpaid invoice INV-1002"
+            ]
+          }
+        },
+        {
+          "name": "Get Invoice Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v2/invoicing/invoices/:invoice_id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v2",
+                "invoicing",
+                "invoices",
+                ":invoice_id"
+              ],
+              "variable": [
+                {
+                  "key": "invoice_id",
+                  "value": "INV-1001",
+                  "description": "PayPal invoice ID"
+                }
+              ]
+            },
+            "description": "Retrieve full details, line items, and payment status for a specific PayPal invoice ID."
+          },
+          "x_toolmesh": {
+            "tool_id": "get_invoice",
+            "description": "Retrieve full details, line items, and payment status for a specific PayPal invoice ID.",
+            "parameters": [
+              {
+                "name": "invoice_id",
+                "type": "string",
+                "required": true,
+                "description": "PayPal invoice ID",
+                "example": "INV-1001"
+              }
+            ],
+            "risk_tier": "READ",
+            "dependencies": [],
+            "tags": [
+              "invoice",
+              "lookup",
+              "status"
+            ],
+            "examples": [
+              "Check status of invoice INV-1001"
+            ]
+          }
+        },
+        {
+          "name": "List Invoices",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v2/invoicing/invoices",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v2",
+                "invoicing",
+                "invoices"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "sample_status",
+                  "description": "Filter by invoice status"
+                },
+                {
+                  "key": "recipient_email",
+                  "value": "sample_recipient_email",
+                  "description": "Filter by recipient email"
+                },
+                {
+                  "key": "limit",
+                  "value": "sample_limit",
+                  "description": "Max results"
+                }
+              ]
+            },
+            "description": "List invoices filtered by status (DRAFT, SENT, PAID, CANCELLED) or recipient email."
+          },
+          "x_toolmesh": {
+            "tool_id": "list_invoices",
+            "description": "List invoices filtered by status (DRAFT, SENT, PAID, CANCELLED) or recipient email.",
+            "parameters": [
+              {
+                "name": "status",
+                "type": "string",
+                "required": false,
+                "enum": [
+                  "DRAFT",
+                  "SENT",
+                  "PAID",
+                  "CANCELLED"
+                ],
+                "description": "Filter by invoice status"
+              },
+              {
+                "name": "recipient_email",
+                "type": "string",
+                "required": false,
+                "description": "Filter by recipient email"
+              },
+              {
+                "name": "limit",
+                "type": "integer",
+                "required": false,
+                "default": 20,
+                "description": "Max results"
+              }
+            ],
+            "risk_tier": "READ",
+            "dependencies": [],
+            "tags": [
+              "invoice",
+              "list",
+              "search"
+            ],
+            "examples": [
+              "Show all unpaid sent invoices",
+              "List invoices for alice@example.com"
+            ]
+          }
+        },
+        {
+          "name": "Cancel Sent Invoice",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v2/invoicing/invoices/:invoice_id/cancel",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v2",
+                "invoicing",
+                "invoices",
+                ":invoice_id",
+                "cancel"
+              ],
+              "variable": [
+                {
+                  "key": "invoice_id",
+                  "value": "INV-1002",
+                  "description": "Invoice ID to cancel"
+                }
+              ]
+            },
+            "description": "Cancel a sent unpaid PayPal invoice and notify the recipient.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Duplicate invoice\"\n}"
+            }
+          },
+          "x_toolmesh": {
+            "tool_id": "cancel_sent_invoice",
+            "description": "Cancel a sent unpaid PayPal invoice and notify the recipient.",
+            "parameters": [
+              {
+                "name": "invoice_id",
+                "type": "string",
+                "required": true,
+                "description": "Invoice ID to cancel",
+                "example": "INV-1002"
+              },
+              {
+                "name": "reason",
+                "type": "string",
+                "required": false,
+                "description": "Cancellation reason",
+                "example": "Duplicate invoice"
+              }
+            ],
+            "risk_tier": "WRITE_FINANCIAL",
+            "dependencies": [
+              "get_invoice"
+            ],
+            "tags": [
+              "invoice",
+              "cancel",
+              "void"
+            ],
+            "examples": [
+              "Cancel sent invoice INV-1002"
+            ]
+          }
+        },
+        {
+          "name": "Record External Invoice Payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v2/invoicing/invoices/:invoice_id/payments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v2",
+                "invoicing",
+                "invoices",
+                ":invoice_id",
+                "payments"
+              ],
+              "variable": [
+                {
+                  "key": "invoice_id",
+                  "value": "sample_invoice_id",
+                  "description": "Invoice ID"
+                }
+              ]
+            },
+            "description": "Record an offline/manual payment (wire, check, cash) against an open PayPal invoice.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": \"sample_amount\",\n  \"method\": \"sample_method\"\n}"
+            }
+          },
+          "x_toolmesh": {
+            "tool_id": "record_invoice_payment",
+            "description": "Record an offline/manual payment (wire, check, cash) against an open PayPal invoice.",
+            "parameters": [
+              {
+                "name": "invoice_id",
+                "type": "string",
+                "required": true,
+                "description": "Invoice ID"
+              },
+              {
+                "name": "amount",
+                "type": "number",
+                "required": true,
+                "description": "Payment amount recorded"
+              },
+              {
+                "name": "method",
+                "type": "string",
+                "required": false,
+                "default": "BANK_TRANSFER",
+                "description": "Payment method"
+              }
+            ],
+            "risk_tier": "WRITE_FINANCIAL",
+            "dependencies": [
+              "get_invoice"
+            ],
+            "tags": [
+              "invoice",
+              "payment",
+              "reconcile"
+            ],
+            "examples": [
+              "Mark invoice INV-1002 as paid via bank transfer"
+            ]
+          }
+        },
+        {
+          "name": "Generate Invoice QR Code",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v2/invoicing/invoices/:invoice_id/generate-qr-code",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v2",
+                "invoicing",
+                "invoices",
+                ":invoice_id",
+                "generate-qr-code"
+              ],
+              "variable": [
+                {
+                  "key": "invoice_id",
+                  "value": "sample_invoice_id",
+                  "description": "Target invoice ID"
+                }
+              ]
+            },
+            "description": "Generate a scannable payment QR code payload for an invoice.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"width\": \"sample_width\"\n}"
+            }
+          },
+          "x_toolmesh": {
+            "tool_id": "generate_invoice_qr",
+            "description": "Generate a scannable payment QR code payload for an invoice.",
+            "parameters": [
+              {
+                "name": "invoice_id",
+                "type": "string",
+                "required": true,
+                "description": "Target invoice ID"
+              },
+              {
+                "name": "width",
+                "type": "integer",
+                "required": false,
+                "default": 300,
+                "description": "QR width in pixels"
+              }
+            ],
+            "risk_tier": "READ",
+            "dependencies": [],
+            "tags": [
+              "invoice",
+              "qr",
+              "checkout"
+            ],
+            "examples": [
+              "Generate a QR code for invoice INV-1001"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payments",
+      "item": [
+        {
+          "name": "Create Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v2/checkout/orders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v2",
+                "checkout",
+                "orders"
+              ]
+            },
+            "description": "Create a PayPal checkout order with intent CAPTURE or AUTHORIZE.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": \"sample_amount\",\n  \"currency\": \"sample_currency\",\n  \"intent\": \"sample_intent\",\n  \"customer_id\": \"sample_customer_id\"\n}"
+            }
+          },
+          "x_toolmesh": {
+            "tool_id": "create_order",
+            "description": "Create a PayPal checkout order with intent CAPTURE or AUTHORIZE.",
+            "parameters": [
+              {
+                "name": "amount",
+                "type": "number",
+                "required": true,
+                "description": "Order total amount"
+              },
+              {
+                "name": "currency",
+                "type": "string",
+                "required": false,
+                "default": "USD",
+                "description": "ISO currency code"
+              },
+              {
+                "name": "intent",
+                "type": "string",
+                "required": false,
+                "enum": [
+                  "CAPTURE",
+                  "AUTHORIZE"
+                ],
+                "default": "CAPTURE",
+                "description": "Payment intent"
+              },
+              {
+                "name": "customer_id",
+                "type": "string",
+                "required": false,
+                "description": "Associated customer ID"
+              }
+            ],
+            "risk_tier": "WRITE_FINANCIAL",
+            "dependencies": [],
+            "tags": [
+              "payment",
+              "order",
+              "checkout"
+            ],
+            "examples": [
+              "Create a $120 checkout order"
+            ]
+          }
+        },
+        {
+          "name": "Capture Order Payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v2/checkout/orders/:order_id/capture",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v2",
+                "checkout",
+                "orders",
+                ":order_id",
+                "capture"
+              ],
+              "variable": [
+                {
+                  "key": "order_id",
+                  "value": "sample_order_id",
+                  "description": "Approved order ID"
+                }
+              ]
+            },
+            "description": "Capture funds for an approved PayPal checkout order."
+          },
+          "x_toolmesh": {
+            "tool_id": "capture_order",
+            "description": "Capture funds for an approved PayPal checkout order.",
+            "parameters": [
+              {
+                "name": "order_id",
+                "type": "string",
+                "required": true,
+                "description": "Approved order ID"
+              }
+            ],
+            "risk_tier": "WRITE_FINANCIAL",
+            "dependencies": [
+              "get_order_details"
+            ],
+            "tags": [
+              "payment",
+              "capture",
+              "settlement"
+            ],
+            "examples": [
+              "Capture payment for order ORD-501"
+            ]
+          }
+        },
+        {
+          "name": "Authorize Order Payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v2/checkout/orders/:order_id/authorize",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v2",
+                "checkout",
+                "orders",
+                ":order_id",
+                "authorize"
+              ],
+              "variable": [
+                {
+                  "key": "order_id",
+                  "value": "sample_order_id",
+                  "description": "Order ID to authorize"
+                }
+              ]
+            },
+            "description": "Place a temporary payment authorization hold on an approved order."
+          },
+          "x_toolmesh": {
+            "tool_id": "authorize_order",
+            "description": "Place a temporary payment authorization hold on an approved order.",
+            "parameters": [
+              {
+                "name": "order_id",
+                "type": "string",
+                "required": true,
+                "description": "Order ID to authorize"
+              }
+            ],
+            "risk_tier": "WRITE_FINANCIAL",
+            "dependencies": [
+              "get_order_details"
+            ],
+            "tags": [
+              "payment",
+              "authorize",
+              "hold"
+            ],
+            "examples": [
+              "Authorize funds for order ORD-501"
+            ]
+          }
+        },
+        {
+          "name": "Get Order Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v2/checkout/orders/:order_id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v2",
+                "checkout",
+                "orders",
+                ":order_id"
+              ],
+              "variable": [
+                {
+                  "key": "order_id",
+                  "value": "sample_order_id",
+                  "description": "PayPal order ID"
+                }
+              ]
+            },
+            "description": "Retrieve status, line items, and capture IDs for a PayPal order."
+          },
+          "x_toolmesh": {
+            "tool_id": "get_order_details",
+            "description": "Retrieve status, line items, and capture IDs for a PayPal order.",
+            "parameters": [
+              {
+                "name": "order_id",
+                "type": "string",
+                "required": true,
+                "description": "PayPal order ID"
+              }
+            ],
+            "risk_tier": "READ",
+            "dependencies": [],
+            "tags": [
+              "payment",
+              "order",
+              "lookup"
+            ],
+            "examples": [
+              "Check details of order ORD-501"
+            ]
+          }
+        },
+        {
+          "name": "Refund Captured Payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v2/payments/captures/:capture_id/refund",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v2",
+                "payments",
+                "captures",
+                ":capture_id",
+                "refund"
+              ],
+              "variable": [
+                {
+                  "key": "capture_id",
+                  "value": "sample_capture_id",
+                  "description": "Captured payment ID"
+                }
+              ]
+            },
+            "description": "Issue a full or partial refund for a captured PayPal payment.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": \"sample_amount\",\n  \"reason\": \"sample_reason\"\n}"
+            }
+          },
+          "x_toolmesh": {
+            "tool_id": "refund_captured_payment",
+            "description": "Issue a full or partial refund for a captured PayPal payment.",
+            "parameters": [
+              {
+                "name": "capture_id",
+                "type": "string",
+                "required": true,
+                "description": "Captured payment ID"
+              },
+              {
+                "name": "amount",
+                "type": "number",
+                "required": false,
+                "description": "Partial refund amount (omit for full refund)"
+              },
+              {
+                "name": "reason",
+                "type": "string",
+                "required": false,
+                "description": "Note to payer for refund"
+              }
+            ],
+            "risk_tier": "WRITE_FINANCIAL",
+            "dependencies": [
+              "get_capture_details"
+            ],
+            "tags": [
+              "payment",
+              "refund",
+              "reversal"
+            ],
+            "examples": [
+              "Refund $25 on capture CAP-2001"
+            ]
+          }
+        },
+        {
+          "name": "Void Authorization",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v2/payments/authorizations/:authorization_id/void",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v2",
+                "payments",
+                "authorizations",
+                ":authorization_id",
+                "void"
+              ],
+              "variable": [
+                {
+                  "key": "authorization_id",
+                  "value": "sample_authorization_id",
+                  "description": "Authorization ID"
+                }
+              ]
+            },
+            "description": "Release an uncaptured payment authorization hold."
+          },
+          "x_toolmesh": {
+            "tool_id": "void_authorization",
+            "description": "Release an uncaptured payment authorization hold.",
+            "parameters": [
+              {
+                "name": "authorization_id",
+                "type": "string",
+                "required": true,
+                "description": "Authorization ID"
+              }
+            ],
+            "risk_tier": "WRITE_FINANCIAL",
+            "dependencies": [],
+            "tags": [
+              "payment",
+              "void",
+              "authorization"
+            ],
+            "examples": [
+              "Void authorization AUTH-301"
+            ]
+          }
+        },
+        {
+          "name": "Get Capture Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v2/payments/captures/:capture_id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v2",
+                "payments",
+                "captures",
+                ":capture_id"
+              ],
+              "variable": [
+                {
+                  "key": "capture_id",
+                  "value": "sample_capture_id",
+                  "description": "Capture ID"
+                }
+              ]
+            },
+            "description": "Fetch capture status, fees, net amount, and refund eligibility."
+          },
+          "x_toolmesh": {
+            "tool_id": "get_capture_details",
+            "description": "Fetch capture status, fees, net amount, and refund eligibility.",
+            "parameters": [
+              {
+                "name": "capture_id",
+                "type": "string",
+                "required": true,
+                "description": "Capture ID"
+              }
+            ],
+            "risk_tier": "READ",
+            "dependencies": [],
+            "tags": [
+              "payment",
+              "capture",
+              "lookup"
+            ],
+            "examples": [
+              "Inspect capture CAP-2001"
+            ]
+          }
+        },
+        {
+          "name": "List Payment Vault Tokens",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v3/vault/payment-tokens",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v3",
+                "vault",
+                "payment-tokens"
+              ],
+              "query": [
+                {
+                  "key": "customer_id",
+                  "value": "sample_customer_id",
+                  "description": "Customer ID"
+                }
+              ]
+            },
+            "description": "List vaulted payment methods saved for a customer_id."
+          },
+          "x_toolmesh": {
+            "tool_id": "list_payment_tokens",
+            "description": "List vaulted payment methods saved for a customer_id.",
+            "parameters": [
+              {
+                "name": "customer_id",
+                "type": "string",
+                "required": true,
+                "description": "Customer ID"
+              }
+            ],
+            "risk_tier": "READ",
+            "dependencies": [],
+            "tags": [
+              "payment",
+              "vault",
+              "token",
+              "card"
+            ],
+            "examples": [
+              "List saved cards for user_123"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Disputes",
+      "item": [
+        {
+          "name": "List Disputes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/customer/disputes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "customer",
+                "disputes"
+              ],
+              "query": [
+                {
+                  "key": "customer_id",
+                  "value": "sample_customer_id",
+                  "description": "Filter disputes by customer ID or handle (e.g. user_123)"
+                },
+                {
+                  "key": "dispute_state",
+                  "value": "sample_dispute_state",
+                  "description": "Dispute lifecycle state"
+                },
+                {
+                  "key": "limit",
+                  "value": "sample_limit",
+                  "description": "Max disputes to return"
+                }
+              ]
+            },
+            "description": "List customer disputes filtered by dispute_state (OPEN, UNDER_REVIEW, RESOLVED), customer_id, or transaction_id."
+          },
+          "x_toolmesh": {
+            "tool_id": "list_disputes",
+            "description": "List customer disputes filtered by dispute_state (OPEN, UNDER_REVIEW, RESOLVED), customer_id, or transaction_id.",
+            "parameters": [
+              {
+                "name": "customer_id",
+                "type": "string",
+                "required": false,
+                "description": "Filter disputes by customer ID or handle (e.g. user_123)"
+              },
+              {
+                "name": "dispute_state",
+                "type": "string",
+                "required": false,
+                "enum": [
+                  "OPEN",
+                  "WAITING_FOR_SELLER_RESPONSE",
+                  "UNDER_REVIEW",
+                  "RESOLVED"
+                ],
+                "description": "Dispute lifecycle state"
+              },
+              {
+                "name": "limit",
+                "type": "integer",
+                "required": false,
+                "default": 20,
+                "description": "Max disputes to return"
+              }
+            ],
+            "risk_tier": "READ",
+            "dependencies": [],
+            "tags": [
+              "dispute",
+              "chargeback",
+              "claim",
+              "open"
+            ],
+            "examples": [
+              "Is there a dispute open from user_123?",
+              "Show all open PayPal disputes"
+            ]
+          }
+        },
+        {
+          "name": "Get Dispute Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/customer/disputes/:dispute_id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "customer",
+                "disputes",
+                ":dispute_id"
+              ],
+              "variable": [
+                {
+                  "key": "dispute_id",
+                  "value": "sample_dispute_id",
+                  "description": "Dispute ID (e.g. PP-D-9001)"
+                }
+              ]
+            },
+            "description": "Retrieve complete claim details, reason, disputed amount, evidence deadlines, and messages for a dispute_id."
+          },
+          "x_toolmesh": {
+            "tool_id": "get_dispute_details",
+            "description": "Retrieve complete claim details, reason, disputed amount, evidence deadlines, and messages for a dispute_id.",
+            "parameters": [
+              {
+                "name": "dispute_id",
+                "type": "string",
+                "required": true,
+                "description": "Dispute ID (e.g. PP-D-9001)"
+              }
+            ],
+            "risk_tier": "READ",
+            "dependencies": [],
+            "tags": [
+              "dispute",
+              "details",
+              "evidence"
+            ],
+            "examples": [
+              "Get details for dispute PP-D-9001"
+            ]
+          }
+        },
+        {
+          "name": "Send Dispute Message",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/customer/disputes/:dispute_id/send-message",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "customer",
+                "disputes",
+                ":dispute_id",
+                "send-message"
+              ],
+              "variable": [
+                {
+                  "key": "dispute_id",
+                  "value": "sample_dispute_id",
+                  "description": "Dispute ID"
+                }
+              ]
+            },
+            "description": "Post a seller response message to the customer in an active dispute resolution thread.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"sample_message\"\n}"
+            }
+          },
+          "x_toolmesh": {
+            "tool_id": "send_dispute_message",
+            "description": "Post a seller response message to the customer in an active dispute resolution thread.",
+            "parameters": [
+              {
+                "name": "dispute_id",
+                "type": "string",
+                "required": true,
+                "description": "Dispute ID"
+              },
+              {
+                "name": "message",
+                "type": "string",
+                "required": true,
+                "description": "Message text to send to buyer"
+              }
+            ],
+            "risk_tier": "WRITE_SAFE",
+            "dependencies": [
+              "get_dispute_details"
+            ],
+            "tags": [
+              "dispute",
+              "message",
+              "communication"
+            ],
+            "examples": [
+              "Reply to dispute PP-D-9001 with tracking info"
+            ]
+          }
+        },
+        {
+          "name": "Accept Dispute Claim",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/customer/disputes/:dispute_id/accept-claim",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "customer",
+                "disputes",
+                ":dispute_id",
+                "accept-claim"
+              ],
+              "variable": [
+                {
+                  "key": "dispute_id",
+                  "value": "sample_dispute_id",
+                  "description": "Dispute ID to accept"
+                }
+              ]
+            },
+            "description": "Accept liability on a buyer dispute and issue an automatic refund to close the dispute.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"sample_note\"\n}"
+            }
+          },
+          "x_toolmesh": {
+            "tool_id": "accept_dispute_claim",
+            "description": "Accept liability on a buyer dispute and issue an automatic refund to close the dispute.",
+            "parameters": [
+              {
+                "name": "dispute_id",
+                "type": "string",
+                "required": true,
+                "description": "Dispute ID to accept"
+              },
+              {
+                "name": "note",
+                "type": "string",
+                "required": true,
+                "description": "Reason/resolution note"
+              }
+            ],
+            "risk_tier": "WRITE_FINANCIAL",
+            "dependencies": [
+              "get_dispute_details"
+            ],
+            "tags": [
+              "dispute",
+              "accept",
+              "refund",
+              "close"
+            ],
+            "examples": [
+              "Accept and refund dispute PP-D-9001"
+            ]
+          }
+        },
+        {
+          "name": "Provide Dispute Evidence",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/customer/disputes/:dispute_id/provide-evidence",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "customer",
+                "disputes",
+                ":dispute_id",
+                "provide-evidence"
+              ],
+              "variable": [
+                {
+                  "key": "dispute_id",
+                  "value": "sample_dispute_id",
+                  "description": "Dispute ID"
+                }
+              ]
+            },
+            "description": "Submit tracking numbers, delivery proof, or receipts to contest an open dispute.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"evidence_type\": \"sample_evidence_type\",\n  \"tracking_number\": \"sample_tracking_number\",\n  \"notes\": \"sample_notes\"\n}"
+            }
+          },
+          "x_toolmesh": {
+            "tool_id": "provide_dispute_evidence",
+            "description": "Submit tracking numbers, delivery proof, or receipts to contest an open dispute.",
+            "parameters": [
+              {
+                "name": "dispute_id",
+                "type": "string",
+                "required": true,
+                "description": "Dispute ID"
+              },
+              {
+                "name": "evidence_type",
+                "type": "string",
+                "required": true,
+                "description": "e.g. PROOF_OF_FULFILLMENT, PROOF_OF_REFUND"
+              },
+              {
+                "name": "tracking_number",
+                "type": "string",
+                "required": false,
+                "description": "Carrier tracking number"
+              },
+              {
+                "name": "notes",
+                "type": "string",
+                "required": false,
+                "description": "Supporting statement"
+              }
+            ],
+            "risk_tier": "WRITE_SAFE",
+            "dependencies": [
+              "get_dispute_details"
+            ],
+            "tags": [
+              "dispute",
+              "evidence",
+              "contest",
+              "chargeback"
+            ],
+            "examples": [
+              "Upload shipping proof for dispute PP-D-9001"
+            ]
+          }
+        },
+        {
+          "name": "Escalate Dispute to Claim",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/customer/disputes/:dispute_id/escalate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "customer",
+                "disputes",
+                ":dispute_id",
+                "escalate"
+              ],
+              "variable": [
+                {
+                  "key": "dispute_id",
+                  "value": "sample_dispute_id",
+                  "description": "Dispute ID"
+                }
+              ]
+            },
+            "description": "Escalate an inquiry-stage dispute to a formal PayPal claim for adjudication.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"sample_note\"\n}"
+            }
+          },
+          "x_toolmesh": {
+            "tool_id": "escalate_dispute_to_claim",
+            "description": "Escalate an inquiry-stage dispute to a formal PayPal claim for adjudication.",
+            "parameters": [
+              {
+                "name": "dispute_id",
+                "type": "string",
+                "required": true,
+                "description": "Dispute ID"
+              },
+              {
+                "name": "note",
+                "type": "string",
+                "required": true,
+                "description": "Escalation rationale"
+              }
+            ],
+            "risk_tier": "WRITE_SAFE",
+            "dependencies": [
+              "get_dispute_details"
+            ],
+            "tags": [
+              "dispute",
+              "escalate",
+              "claim"
+            ],
+            "examples": [
+              "Escalate dispute PP-D-9001 to PayPal review"
+            ]
+          }
+        },
+        {
+          "name": "Appeal Resolved Dispute",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/customer/disputes/:dispute_id/appeal",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "customer",
+                "disputes",
+                ":dispute_id",
+                "appeal"
+              ],
+              "variable": [
+                {
+                  "key": "dispute_id",
+                  "value": "sample_dispute_id",
+                  "description": "Closed dispute ID"
+                }
+              ]
+            },
+            "description": "Appeal a closed dispute outcome within 10 days with new supporting evidence.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"evidence_summary\": \"sample_evidence_summary\"\n}"
+            }
+          },
+          "x_toolmesh": {
+            "tool_id": "appeal_dispute",
+            "description": "Appeal a closed dispute outcome within 10 days with new supporting evidence.",
+            "parameters": [
+              {
+                "name": "dispute_id",
+                "type": "string",
+                "required": true,
+                "description": "Closed dispute ID"
+              },
+              {
+                "name": "evidence_summary",
+                "type": "string",
+                "required": true,
+                "description": "New evidence summary"
+              }
+            ],
+            "risk_tier": "WRITE_SAFE",
+            "dependencies": [
+              "get_dispute_details"
+            ],
+            "tags": [
+              "dispute",
+              "appeal"
+            ],
+            "examples": [
+              "Appeal decision on dispute PP-D-9002"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reporting",
+      "item": [
+        {
+          "name": "List Transactions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/reporting/transactions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "reporting",
+                "transactions"
+              ],
+              "query": [
+                {
+                  "key": "start_date",
+                  "value": "sample_start_date",
+                  "description": "Start date YYYY-MM-DD"
+                },
+                {
+                  "key": "end_date",
+                  "value": "sample_end_date",
+                  "description": "End date YYYY-MM-DD"
+                },
+                {
+                  "key": "transaction_status",
+                  "value": "sample_transaction_status",
+                  "description": "S=Success, P=Pending, V=Reversed, D=Denied"
+                },
+                {
+                  "key": "customer_id",
+                  "value": "sample_customer_id",
+                  "description": "Filter by customer ID"
+                }
+              ]
+            },
+            "description": "Retrieve itemized account transactions within a start_date and end_date window."
+          },
+          "x_toolmesh": {
+            "tool_id": "list_transactions",
+            "description": "Retrieve itemized account transactions within a start_date and end_date window.",
+            "parameters": [
+              {
+                "name": "start_date",
+                "type": "string",
+                "required": false,
+                "description": "Start date YYYY-MM-DD"
+              },
+              {
+                "name": "end_date",
+                "type": "string",
+                "required": false,
+                "description": "End date YYYY-MM-DD"
+              },
+              {
+                "name": "transaction_status",
+                "type": "string",
+                "required": false,
+                "enum": [
+                  "S",
+                  "P",
+                  "V",
+                  "D"
+                ],
+                "description": "S=Success, P=Pending, V=Reversed, D=Denied"
+              },
+              {
+                "name": "customer_id",
+                "type": "string",
+                "required": false,
+                "description": "Filter by customer ID"
+              }
+            ],
+            "risk_tier": "READ",
+            "dependencies": [],
+            "tags": [
+              "reporting",
+              "transactions",
+              "ledger",
+              "history"
+            ],
+            "examples": [
+              "Show transactions from last month",
+              "List recent transactions for user_123"
+            ]
+          }
+        },
+        {
+          "name": "Get Sales Volume Summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/reporting/sales-summary",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "reporting",
+                "sales-summary"
+              ],
+              "query": [
+                {
+                  "key": "period",
+                  "value": "sample_period",
+                  "description": "Named window (last_month, this_month, last_30_days, ytd) or custom"
+                },
+                {
+                  "key": "start_date",
+                  "value": "sample_start_date",
+                  "description": "Custom start date YYYY-MM-DD"
+                },
+                {
+                  "key": "end_date",
+                  "value": "sample_end_date",
+                  "description": "Custom end date YYYY-MM-DD"
+                },
+                {
+                  "key": "currency",
+                  "value": "sample_currency",
+                  "description": "Filter by currency"
+                }
+              ]
+            },
+            "description": "Compute aggregated gross sales volume, net revenue, fees, refund totals, and transaction count for a period (e.g. last_month, last_30_days, custom dates)."
+          },
+          "x_toolmesh": {
+            "tool_id": "get_sales_summary",
+            "description": "Compute aggregated gross sales volume, net revenue, fees, refund totals, and transaction count for a period (e.g. last_month, last_30_days, custom dates).",
+            "parameters": [
+              {
+                "name": "period",
+                "type": "string",
+                "required": false,
+                "default": "last_month",
+                "description": "Named window (last_month, this_month, last_30_days, ytd) or custom"
+              },
+              {
+                "name": "start_date",
+                "type": "string",
+                "required": false,
+                "description": "Custom start date YYYY-MM-DD"
+              },
+              {
+                "name": "end_date",
+                "type": "string",
+                "required": false,
+                "description": "Custom end date YYYY-MM-DD"
+              },
+              {
+                "name": "currency",
+                "type": "string",
+                "required": false,
+                "default": "USD",
+                "description": "Filter by currency"
+              }
+            ],
+            "risk_tier": "READ",
+            "dependencies": [],
+            "tags": [
+              "reporting",
+              "sales",
+              "volume",
+              "revenue",
+              "analytics",
+              "last month"
+            ],
+            "examples": [
+              "What was my total sales volume last month?",
+              "Summarize revenue for Q4"
+            ]
+          }
+        },
+        {
+          "name": "Get Settlement Report",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/reporting/settlements",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "reporting",
+                "settlements"
+              ],
+              "query": [
+                {
+                  "key": "start_date",
+                  "value": "sample_start_date",
+                  "description": "Start date YYYY-MM-DD"
+                },
+                {
+                  "key": "end_date",
+                  "value": "sample_end_date",
+                  "description": "End date YYYY-MM-DD"
+                }
+              ]
+            },
+            "description": "Fetch settled bank deposit batches and settlement timelines."
+          },
+          "x_toolmesh": {
+            "tool_id": "get_settlement_report",
+            "description": "Fetch settled bank deposit batches and settlement timelines.",
+            "parameters": [
+              {
+                "name": "start_date",
+                "type": "string",
+                "required": false,
+                "description": "Start date YYYY-MM-DD"
+              },
+              {
+                "name": "end_date",
+                "type": "string",
+                "required": false,
+                "description": "End date YYYY-MM-DD"
+              }
+            ],
+            "risk_tier": "READ",
+            "dependencies": [],
+            "tags": [
+              "reporting",
+              "settlement",
+              "bank",
+              "deposit"
+            ],
+            "examples": [
+              "Show bank settlements for this month"
+            ]
+          }
+        },
+        {
+          "name": "Get Account Balance Snapshot",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/reporting/balances",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "reporting",
+                "balances"
+              ],
+              "query": [
+                {
+                  "key": "currency",
+                  "value": "sample_currency",
+                  "description": "Currency filter"
+                }
+              ]
+            },
+            "description": "Retrieve current available, pending, and reserved PayPal account balances by currency."
+          },
+          "x_toolmesh": {
+            "tool_id": "get_balance_snapshot",
+            "description": "Retrieve current available, pending, and reserved PayPal account balances by currency.",
+            "parameters": [
+              {
+                "name": "currency",
+                "type": "string",
+                "required": false,
+                "default": "USD",
+                "description": "Currency filter"
+              }
+            ],
+            "risk_tier": "READ",
+            "dependencies": [],
+            "tags": [
+              "reporting",
+              "balance",
+              "treasury",
+              "cash"
+            ],
+            "examples": [
+              "What is my current PayPal balance?"
+            ]
+          }
+        },
+        {
+          "name": "Export Reconciliation Report",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/reporting/reconciliation/export",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "reporting",
+                "reconciliation",
+                "export"
+              ]
+            },
+            "description": "Generate an accounting reconciliation export artifact for a date range.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start_date\": \"sample_start_date\",\n  \"end_date\": \"sample_end_date\"\n}"
+            }
+          },
+          "x_toolmesh": {
+            "tool_id": "export_reconciliation_csv",
+            "description": "Generate an accounting reconciliation export artifact for a date range.",
+            "parameters": [
+              {
+                "name": "start_date",
+                "type": "string",
+                "required": true,
+                "description": "Start date YYYY-MM-DD"
+              },
+              {
+                "name": "end_date",
+                "type": "string",
+                "required": true,
+                "description": "End date YYYY-MM-DD"
+              }
+            ],
+            "risk_tier": "READ",
+            "dependencies": [],
+            "tags": [
+              "reporting",
+              "export",
+              "csv",
+              "accounting"
+            ],
+            "examples": [
+              "Export last month reconciliation CSV"
+            ]
+          }
+        },
+        {
+          "name": "Get Fee Breakdown",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/reporting/fees",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "reporting",
+                "fees"
+              ],
+              "query": [
+                {
+                  "key": "period",
+                  "value": "sample_period",
+                  "description": "Period window"
+                }
+              ]
+            },
+            "description": "Analyze PayPal processing fees, cross-border fees, and chargeback fees for a period."
+          },
+          "x_toolmesh": {
+            "tool_id": "get_fee_breakdown",
+            "description": "Analyze PayPal processing fees, cross-border fees, and chargeback fees for a period.",
+            "parameters": [
+              {
+                "name": "period",
+                "type": "string",
+                "required": false,
+                "default": "last_month",
+                "description": "Period window"
+              }
+            ],
+            "risk_tier": "READ",
+            "dependencies": [],
+            "tags": [
+              "reporting",
+              "fees",
+              "cost"
+            ],
+            "examples": [
+              "How much did I pay in PayPal fees last month?"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payouts",
+      "item": [
+        {
+          "name": "Create Batch Payout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/payments/payouts",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "payments",
+                "payouts"
+              ]
+            },
+            "description": "Send a batch payout disbursement to one or more recipient emails or PayPal IDs.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recipient_email\": \"sample_recipient_email\",\n  \"amount\": \"sample_amount\",\n  \"currency\": \"sample_currency\",\n  \"note\": \"sample_note\"\n}"
+            }
+          },
+          "x_toolmesh": {
+            "tool_id": "create_batch_payout",
+            "description": "Send a batch payout disbursement to one or more recipient emails or PayPal IDs.",
+            "parameters": [
+              {
+                "name": "recipient_email",
+                "type": "string",
+                "required": true,
+                "description": "Payee email address"
+              },
+              {
+                "name": "amount",
+                "type": "number",
+                "required": true,
+                "description": "Payout amount"
+              },
+              {
+                "name": "currency",
+                "type": "string",
+                "required": false,
+                "default": "USD",
+                "description": "Currency"
+              },
+              {
+                "name": "note",
+                "type": "string",
+                "required": false,
+                "description": "Payout memo"
+              }
+            ],
+            "risk_tier": "WRITE_FINANCIAL",
+            "dependencies": [
+              "validate_payout_recipient"
+            ],
+            "tags": [
+              "payout",
+              "disbursement",
+              "send_money"
+            ],
+            "examples": [
+              "Send a $200 payout to contractor@vendor.io"
+            ]
+          }
+        },
+        {
+          "name": "Get Payout Batch Status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/payments/payouts/:payout_batch_id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "payments",
+                "payouts",
+                ":payout_batch_id"
+              ],
+              "variable": [
+                {
+                  "key": "payout_batch_id",
+                  "value": "sample_payout_batch_id",
+                  "description": "Payout batch ID"
+                }
+              ]
+            },
+            "description": "Check status and item counts of a submitted payout batch."
+          },
+          "x_toolmesh": {
+            "tool_id": "get_payout_batch_status",
+            "description": "Check status and item counts of a submitted payout batch.",
+            "parameters": [
+              {
+                "name": "payout_batch_id",
+                "type": "string",
+                "required": true,
+                "description": "Payout batch ID"
+              }
+            ],
+            "risk_tier": "READ",
+            "dependencies": [],
+            "tags": [
+              "payout",
+              "status",
+              "batch"
+            ],
+            "examples": [
+              "Check payout batch PAYOUT-701 status"
+            ]
+          }
+        },
+        {
+          "name": "Get Payout Item Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/payments/payouts-item/:payout_item_id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "payments",
+                "payouts-item",
+                ":payout_item_id"
+              ],
+              "variable": [
+                {
+                  "key": "payout_item_id",
+                  "value": "sample_payout_item_id",
+                  "description": "Payout item ID"
+                }
+              ]
+            },
+            "description": "Retrieve individual payout item settlement status and fees."
+          },
+          "x_toolmesh": {
+            "tool_id": "get_payout_item_details",
+            "description": "Retrieve individual payout item settlement status and fees.",
+            "parameters": [
+              {
+                "name": "payout_item_id",
+                "type": "string",
+                "required": true,
+                "description": "Payout item ID"
+              }
+            ],
+            "risk_tier": "READ",
+            "dependencies": [],
+            "tags": [
+              "payout",
+              "item",
+              "lookup"
+            ],
+            "examples": [
+              "Inspect payout item PI-11"
+            ]
+          }
+        },
+        {
+          "name": "Cancel Unclaimed Payout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/payments/payouts-item/:payout_item_id/cancel",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "payments",
+                "payouts-item",
+                ":payout_item_id",
+                "cancel"
+              ],
+              "variable": [
+                {
+                  "key": "payout_item_id",
+                  "value": "sample_payout_item_id",
+                  "description": "Unclaimed payout item ID"
+                }
+              ]
+            },
+            "description": "Cancel an unclaimed payout item and return funds to account balance."
+          },
+          "x_toolmesh": {
+            "tool_id": "cancel_unclaimed_payout",
+            "description": "Cancel an unclaimed payout item and return funds to account balance.",
+            "parameters": [
+              {
+                "name": "payout_item_id",
+                "type": "string",
+                "required": true,
+                "description": "Unclaimed payout item ID"
+              }
+            ],
+            "risk_tier": "WRITE_FINANCIAL",
+            "dependencies": [
+              "get_payout_item_details"
+            ],
+            "tags": [
+              "payout",
+              "cancel",
+              "reclaim"
+            ],
+            "examples": [
+              "Cancel unclaimed payout PI-11"
+            ]
+          }
+        },
+        {
+          "name": "Validate Payout Recipient",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/payments/payouts/validate-recipient",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "payments",
+                "payouts",
+                "validate-recipient"
+              ]
+            },
+            "description": "Verify that a recipient email or PayPal ID is eligible to receive payouts.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recipient_email\": \"sample_recipient_email\"\n}"
+            }
+          },
+          "x_toolmesh": {
+            "tool_id": "validate_payout_recipient",
+            "description": "Verify that a recipient email or PayPal ID is eligible to receive payouts.",
+            "parameters": [
+              {
+                "name": "recipient_email",
+                "type": "string",
+                "required": true,
+                "description": "Recipient email to verify"
+              }
+            ],
+            "risk_tier": "READ",
+            "dependencies": [],
+            "tags": [
+              "payout",
+              "validate",
+              "compliance"
+            ],
+            "examples": [
+              "Check if contractor@vendor.io can receive payouts"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Subscriptions",
+      "item": [
+        {
+          "name": "Create Billing Plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/billing/plans",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "plans"
+              ]
+            },
+            "description": "Create a recurring subscription billing plan with interval and price.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"sample_name\",\n  \"amount\": \"sample_amount\",\n  \"interval\": \"sample_interval\"\n}"
+            }
+          },
+          "x_toolmesh": {
+            "tool_id": "create_billing_plan",
+            "description": "Create a recurring subscription billing plan with interval and price.",
+            "parameters": [
+              {
+                "name": "name",
+                "type": "string",
+                "required": true,
+                "description": "Plan display name"
+              },
+              {
+                "name": "amount",
+                "type": "number",
+                "required": true,
+                "description": "Recurring cycle amount"
+              },
+              {
+                "name": "interval",
+                "type": "string",
+                "required": false,
+                "enum": [
+                  "MONTH",
+                  "YEAR",
+                  "WEEK"
+                ],
+                "default": "MONTH",
+                "description": "Billing frequency"
+              }
+            ],
+            "risk_tier": "WRITE_SAFE",
+            "dependencies": [],
+            "tags": [
+              "subscription",
+              "plan",
+              "recurring"
+            ],
+            "examples": [
+              "Create a $29/month SaaS billing plan"
+            ]
+          }
+        },
+        {
+          "name": "Activate Billing Plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/billing/plans/:plan_id/activate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "plans",
+                ":plan_id",
+                "activate"
+              ],
+              "variable": [
+                {
+                  "key": "plan_id",
+                  "value": "sample_plan_id",
+                  "description": "Billing plan ID"
+                }
+              ]
+            },
+            "description": "Activate a created billing plan so customers can subscribe."
+          },
+          "x_toolmesh": {
+            "tool_id": "activate_plan",
+            "description": "Activate a created billing plan so customers can subscribe.",
+            "parameters": [
+              {
+                "name": "plan_id",
+                "type": "string",
+                "required": true,
+                "description": "Billing plan ID"
+              }
+            ],
+            "risk_tier": "WRITE_SAFE",
+            "dependencies": [],
+            "tags": [
+              "subscription",
+              "plan",
+              "activate"
+            ],
+            "examples": [
+              "Activate plan P-100"
+            ]
+          }
+        },
+        {
+          "name": "Create Subscription",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/billing/subscriptions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "subscriptions"
+              ]
+            },
+            "description": "Enroll a subscriber email into an active recurring billing plan.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plan_id\": \"sample_plan_id\",\n  \"subscriber_email\": \"sample_subscriber_email\"\n}"
+            }
+          },
+          "x_toolmesh": {
+            "tool_id": "create_subscription",
+            "description": "Enroll a subscriber email into an active recurring billing plan.",
+            "parameters": [
+              {
+                "name": "plan_id",
+                "type": "string",
+                "required": true,
+                "description": "Active plan ID"
+              },
+              {
+                "name": "subscriber_email",
+                "type": "string",
+                "required": true,
+                "description": "Subscriber email"
+              }
+            ],
+            "risk_tier": "WRITE_FINANCIAL",
+            "dependencies": [],
+            "tags": [
+              "subscription",
+              "enroll",
+              "recurring"
+            ],
+            "examples": [
+              "Subscribe alice@example.com to plan P-100"
+            ]
+          }
+        },
+        {
+          "name": "Get Subscription Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/billing/subscriptions/:subscription_id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "subscriptions",
+                ":subscription_id"
+              ],
+              "variable": [
+                {
+                  "key": "subscription_id",
+                  "value": "sample_subscription_id",
+                  "description": "Subscription ID"
+                }
+              ]
+            },
+            "description": "Get status, next billing date, and cycle history for a subscription."
+          },
+          "x_toolmesh": {
+            "tool_id": "get_subscription",
+            "description": "Get status, next billing date, and cycle history for a subscription.",
+            "parameters": [
+              {
+                "name": "subscription_id",
+                "type": "string",
+                "required": true,
+                "description": "Subscription ID"
+              }
+            ],
+            "risk_tier": "READ",
+            "dependencies": [],
+            "tags": [
+              "subscription",
+              "lookup",
+              "status"
+            ],
+            "examples": [
+              "Check status of subscription SUB-401"
+            ]
+          }
+        },
+        {
+          "name": "Cancel Subscription",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/billing/subscriptions/:subscription_id/cancel",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "subscriptions",
+                ":subscription_id",
+                "cancel"
+              ],
+              "variable": [
+                {
+                  "key": "subscription_id",
+                  "value": "sample_subscription_id",
+                  "description": "Subscription ID"
+                }
+              ]
+            },
+            "description": "Permanently cancel an active recurring subscription.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"sample_reason\"\n}"
+            }
+          },
+          "x_toolmesh": {
+            "tool_id": "cancel_subscription",
+            "description": "Permanently cancel an active recurring subscription.",
+            "parameters": [
+              {
+                "name": "subscription_id",
+                "type": "string",
+                "required": true,
+                "description": "Subscription ID"
+              },
+              {
+                "name": "reason",
+                "type": "string",
+                "required": false,
+                "description": "Cancellation reason"
+              }
+            ],
+            "risk_tier": "WRITE_SAFE",
+            "dependencies": [
+              "get_subscription"
+            ],
+            "tags": [
+              "subscription",
+              "cancel",
+              "churn"
+            ],
+            "examples": [
+              "Cancel subscription SUB-401"
+            ]
+          }
+        },
+        {
+          "name": "Suspend Subscription",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/billing/subscriptions/:subscription_id/suspend",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "subscriptions",
+                ":subscription_id",
+                "suspend"
+              ],
+              "variable": [
+                {
+                  "key": "subscription_id",
+                  "value": "sample_subscription_id",
+                  "description": "Subscription ID"
+                }
+              ]
+            },
+            "description": "Temporarily pause billing on an active subscription.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"sample_reason\"\n}"
+            }
+          },
+          "x_toolmesh": {
+            "tool_id": "suspend_subscription",
+            "description": "Temporarily pause billing on an active subscription.",
+            "parameters": [
+              {
+                "name": "subscription_id",
+                "type": "string",
+                "required": true,
+                "description": "Subscription ID"
+              },
+              {
+                "name": "reason",
+                "type": "string",
+                "required": false,
+                "description": "Pause reason"
+              }
+            ],
+            "risk_tier": "WRITE_SAFE",
+            "dependencies": [],
+            "tags": [
+              "subscription",
+              "pause",
+              "suspend"
+            ],
+            "examples": [
+              "Pause subscription SUB-401"
+            ]
+          }
+        },
+        {
+          "name": "List Subscription Transactions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/billing/subscriptions/:subscription_id/transactions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "subscriptions",
+                ":subscription_id",
+                "transactions"
+              ],
+              "variable": [
+                {
+                  "key": "subscription_id",
+                  "value": "sample_subscription_id",
+                  "description": "Subscription ID"
+                }
+              ]
+            },
+            "description": "List recurring payment attempts for a subscription ID."
+          },
+          "x_toolmesh": {
+            "tool_id": "list_subscription_transactions",
+            "description": "List recurring payment attempts for a subscription ID.",
+            "parameters": [
+              {
+                "name": "subscription_id",
+                "type": "string",
+                "required": true,
+                "description": "Subscription ID"
+              }
+            ],
+            "risk_tier": "READ",
+            "dependencies": [],
+            "tags": [
+              "subscription",
+              "transactions",
+              "history"
+            ],
+            "examples": [
+              "Show billing history for SUB-401"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customers",
+      "item": [
+        {
+          "name": "Lookup Customer Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/identity/customers/search",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "identity",
+                "customers",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "query",
+                  "value": "sample_query",
+                  "description": "Customer ID (e.g. user_123), email, or name"
+                }
+              ]
+            },
+            "description": "Find a customer profile, email, account tier, and KYC status by customer_id (e.g. user_123), email, or name."
+          },
+          "x_toolmesh": {
+            "tool_id": "lookup_customer",
+            "description": "Find a customer profile, email, account tier, and KYC status by customer_id (e.g. user_123), email, or name.",
+            "parameters": [
+              {
+                "name": "query",
+                "type": "string",
+                "required": true,
+                "description": "Customer ID (e.g. user_123), email, or name"
+              }
+            ],
+            "risk_tier": "READ",
+            "dependencies": [],
+            "tags": [
+              "customer",
+              "user",
+              "identity",
+              "lookup",
+              "email"
+            ],
+            "examples": [
+              "Look up user_123 profile",
+              "Find email for customer Alex Rivera"
+            ]
+          }
+        },
+        {
+          "name": "Create Customer Profile",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/identity/customers",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "identity",
+                "customers"
+              ]
+            },
+            "description": "Register a new customer record with name and email.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"sample_name\",\n  \"email\": \"sample_email\",\n  \"company\": \"sample_company\"\n}"
+            }
+          },
+          "x_toolmesh": {
+            "tool_id": "create_customer_profile",
+            "description": "Register a new customer record with name and email.",
+            "parameters": [
+              {
+                "name": "name",
+                "type": "string",
+                "required": true,
+                "description": "Full customer name"
+              },
+              {
+                "name": "email",
+                "type": "string",
+                "required": true,
+                "description": "Customer email"
+              },
+              {
+                "name": "company",
+                "type": "string",
+                "required": false,
+                "description": "Company name"
+              }
+            ],
+            "risk_tier": "WRITE_SAFE",
+            "dependencies": [],
+            "tags": [
+              "customer",
+              "create",
+              "onboarding"
+            ],
+            "examples": [
+              "Create customer record for Bob Lee"
+            ]
+          }
+        },
+        {
+          "name": "Get Customer Risk Score",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/risk/customers/:customer_id/score",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "risk",
+                "customers",
+                ":customer_id",
+                "score"
+              ],
+              "variable": [
+                {
+                  "key": "customer_id",
+                  "value": "sample_customer_id",
+                  "description": "Customer ID"
+                }
+              ]
+            },
+            "description": "Return fraud risk score, chargeback ratio, and risk tier for a customer_id."
+          },
+          "x_toolmesh": {
+            "tool_id": "get_customer_risk_score",
+            "description": "Return fraud risk score, chargeback ratio, and risk tier for a customer_id.",
+            "parameters": [
+              {
+                "name": "customer_id",
+                "type": "string",
+                "required": true,
+                "description": "Customer ID"
+              }
+            ],
+            "risk_tier": "READ",
+            "dependencies": [],
+            "tags": [
+              "customer",
+              "risk",
+              "fraud",
+              "chargeback"
+            ],
+            "examples": [
+              "Check fraud risk score for user_123"
+            ]
+          }
+        },
+        {
+          "name": "List Customer Payment Methods",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/identity/customers/:customer_id/payment-methods",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "identity",
+                "customers",
+                ":customer_id",
+                "payment-methods"
+              ],
+              "variable": [
+                {
+                  "key": "customer_id",
+                  "value": "sample_customer_id",
+                  "description": "Customer ID"
+                }
+              ]
+            },
+            "description": "List active funding instruments (card, ACH, PayPal wallet) linked to a customer."
+          },
+          "x_toolmesh": {
+            "tool_id": "list_customer_payment_methods",
+            "description": "List active funding instruments (card, ACH, PayPal wallet) linked to a customer.",
+            "parameters": [
+              {
+                "name": "customer_id",
+                "type": "string",
+                "required": true,
+                "description": "Customer ID"
+              }
+            ],
+            "risk_tier": "READ",
+            "dependencies": [],
+            "tags": [
+              "customer",
+              "payment_methods",
+              "wallet"
+            ],
+            "examples": [
+              "Show payment methods for user_123"
+            ]
+          }
+        },
+        {
+          "name": "Update Customer Contact",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/identity/customers/:customer_id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "identity",
+                "customers",
+                ":customer_id"
+              ],
+              "variable": [
+                {
+                  "key": "customer_id",
+                  "value": "sample_customer_id",
+                  "description": "Customer ID"
+                }
+              ]
+            },
+            "description": "Update customer email, phone, or billing address.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"sample_email\",\n  \"phone\": \"sample_phone\"\n}"
+            }
+          },
+          "x_toolmesh": {
+            "tool_id": "update_customer_contact",
+            "description": "Update customer email, phone, or billing address.",
+            "parameters": [
+              {
+                "name": "customer_id",
+                "type": "string",
+                "required": true,
+                "description": "Customer ID"
+              },
+              {
+                "name": "email",
+                "type": "string",
+                "required": false,
+                "description": "New email"
+              },
+              {
+                "name": "phone",
+                "type": "string",
+                "required": false,
+                "description": "New phone"
+              }
+            ],
+            "risk_tier": "WRITE_SAFE",
+            "dependencies": [],
+            "tags": [
+              "customer",
+              "update",
+              "contact"
+            ],
+            "examples": [
+              "Update email for user_123"
+            ]
+          }
+        },
+        {
+          "name": "Verify Customer KYC",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/identity/customers/:customer_id/kyc-verify",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "identity",
+                "customers",
+                ":customer_id",
+                "kyc-verify"
+              ],
+              "variable": [
+                {
+                  "key": "customer_id",
+                  "value": "sample_customer_id",
+                  "description": "Customer ID"
+                }
+              ]
+            },
+            "description": "Check or trigger Know-Your-Customer (KYC) verification status for a customer."
+          },
+          "x_toolmesh": {
+            "tool_id": "verify_customer_kyc",
+            "description": "Check or trigger Know-Your-Customer (KYC) verification status for a customer.",
+            "parameters": [
+              {
+                "name": "customer_id",
+                "type": "string",
+                "required": true,
+                "description": "Customer ID"
+              }
+            ],
+            "risk_tier": "READ",
+            "dependencies": [],
+            "tags": [
+              "customer",
+              "kyc",
+              "compliance",
+              "verification"
+            ],
+            "examples": [
+              "Verify KYC status for user_123"
+            ]
+          }
+        },
+        {
+          "name": "Get Customer Activity Summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/identity/customers/:customer_id/summary",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "identity",
+                "customers",
+                ":customer_id",
+                "summary"
+              ],
+              "variable": [
+                {
+                  "key": "customer_id",
+                  "value": "sample_customer_id",
+                  "description": "Customer ID (e.g. user_123)"
+                }
+              ]
+            },
+            "description": "Return combined lifetime spend, open invoices, and dispute count for a customer_id."
+          },
+          "x_toolmesh": {
+            "tool_id": "get_customer_activity_summary",
+            "description": "Return combined lifetime spend, open invoices, and dispute count for a customer_id.",
+            "parameters": [
+              {
+                "name": "customer_id",
+                "type": "string",
+                "required": true,
+                "description": "Customer ID (e.g. user_123)"
+              }
+            ],
+            "risk_tier": "READ",
+            "dependencies": [],
+            "tags": [
+              "customer",
+              "summary",
+              "activity",
+              "ltv"
+            ],
+            "examples": [
+              "Give me a full activity summary for user_123"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Webhooks & Catalog",
+      "item": [
+        {
+          "name": "List Webhooks",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/notifications/webhooks",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "notifications",
+                "webhooks"
+              ]
+            },
+            "description": "List configured PayPal webhook endpoints and subscribed event types."
+          },
+          "x_toolmesh": {
+            "tool_id": "list_webhooks",
+            "description": "List configured PayPal webhook endpoints and subscribed event types.",
+            "parameters": [],
+            "risk_tier": "READ",
+            "dependencies": [],
+            "tags": [
+              "webhook",
+              "notifications",
+              "events"
+            ],
+            "examples": [
+              "List all active PayPal webhooks"
+            ]
+          }
+        },
+        {
+          "name": "Create Webhook",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/notifications/webhooks",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "notifications",
+                "webhooks"
+              ]
+            },
+            "description": "Register a new HTTPS webhook listener for PayPal event notifications.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"sample_url\",\n  \"event_types\": \"sample_event_types\"\n}"
+            }
+          },
+          "x_toolmesh": {
+            "tool_id": "create_webhook",
+            "description": "Register a new HTTPS webhook listener for PayPal event notifications.",
+            "parameters": [
+              {
+                "name": "url",
+                "type": "string",
+                "required": true,
+                "description": "HTTPS listener URL"
+              },
+              {
+                "name": "event_types",
+                "type": "array",
+                "required": true,
+                "description": "List of PayPal event names"
+              }
+            ],
+            "risk_tier": "WRITE_SAFE",
+            "dependencies": [],
+            "tags": [
+              "webhook",
+              "create",
+              "listener"
+            ],
+            "examples": [
+              "Subscribe https://api.acme.io/pp to INVOICING.INVOICE.PAID"
+            ]
+          }
+        },
+        {
+          "name": "Verify Webhook Signature",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/notifications/verify-webhook-signature",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "notifications",
+                "verify-webhook-signature"
+              ]
+            },
+            "description": "Cryptographically verify an incoming PayPal webhook transmission signature.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"webhook_id\": \"sample_webhook_id\",\n  \"transmission_id\": \"sample_transmission_id\"\n}"
+            }
+          },
+          "x_toolmesh": {
+            "tool_id": "verify_webhook_signature",
+            "description": "Cryptographically verify an incoming PayPal webhook transmission signature.",
+            "parameters": [
+              {
+                "name": "webhook_id",
+                "type": "string",
+                "required": true,
+                "description": "Webhook ID"
+              },
+              {
+                "name": "transmission_id",
+                "type": "string",
+                "required": true,
+                "description": "Transmission header ID"
+              }
+            ],
+            "risk_tier": "READ",
+            "dependencies": [],
+            "tags": [
+              "webhook",
+              "security",
+              "signature"
+            ],
+            "examples": [
+              "Verify webhook transmission TX-991"
+            ]
+          }
+        },
+        {
+          "name": "List Webhook Events",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/notifications/webhooks-events",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "notifications",
+                "webhooks-events"
+              ],
+              "query": [
+                {
+                  "key": "event_type",
+                  "value": "sample_event_type",
+                  "description": "Filter by event type"
+                },
+                {
+                  "key": "limit",
+                  "value": "sample_limit",
+                  "description": "Max events"
+                }
+              ]
+            },
+            "description": "Inspect recent webhook delivery logs and retry statuses."
+          },
+          "x_toolmesh": {
+            "tool_id": "list_webhook_events",
+            "description": "Inspect recent webhook delivery logs and retry statuses.",
+            "parameters": [
+              {
+                "name": "event_type",
+                "type": "string",
+                "required": false,
+                "description": "Filter by event type"
+              },
+              {
+                "name": "limit",
+                "type": "integer",
+                "required": false,
+                "default": 15,
+                "description": "Max events"
+              }
+            ],
+            "risk_tier": "READ",
+            "dependencies": [],
+            "tags": [
+              "webhook",
+              "events",
+              "delivery",
+              "debug"
+            ],
+            "examples": [
+              "Show recent failed webhook deliveries"
+            ]
+          }
+        },
+        {
+          "name": "Create Catalog Product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/catalogs/products",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "catalogs",
+                "products"
+              ]
+            },
+            "description": "Create a product entry in the PayPal merchant catalog for subscriptions or invoicing.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"sample_name\",\n  \"product_type\": \"sample_product_type\"\n}"
+            }
+          },
+          "x_toolmesh": {
+            "tool_id": "create_catalog_product",
+            "description": "Create a product entry in the PayPal merchant catalog for subscriptions or invoicing.",
+            "parameters": [
+              {
+                "name": "name",
+                "type": "string",
+                "required": true,
+                "description": "Product name"
+              },
+              {
+                "name": "product_type",
+                "type": "string",
+                "required": false,
+                "enum": [
+                  "PHYSICAL",
+                  "DIGITAL",
+                  "SERVICE"
+                ],
+                "default": "SERVICE",
+                "description": "Product category"
+              }
+            ],
+            "risk_tier": "WRITE_SAFE",
+            "dependencies": [],
+            "tags": [
+              "catalog",
+              "product",
+              "sku"
+            ],
+            "examples": [
+              "Add Enterprise Advisory product to catalog"
+            ]
+          }
+        },
+        {
+          "name": "List Catalog Products",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/catalogs/products",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "catalogs",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "sample_limit",
+                  "description": "Max products"
+                }
+              ]
+            },
+            "description": "List merchant products registered in the PayPal catalog."
+          },
+          "x_toolmesh": {
+            "tool_id": "list_catalog_products",
+            "description": "List merchant products registered in the PayPal catalog.",
+            "parameters": [
+              {
+                "name": "limit",
+                "type": "integer",
+                "required": false,
+                "default": 20,
+                "description": "Max products"
+              }
+            ],
+            "risk_tier": "READ",
+            "dependencies": [],
+            "tags": [
+              "catalog",
+              "product",
+              "list"
+            ],
+            "examples": [
+              "List products in my PayPal catalog"
+            ]
+          }
+        },
+        {
+          "name": "Get PayPal API Health Status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/status/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "status",
+                "health"
+              ]
+            },
+            "description": "Check operational health and latency of PayPal gateway endpoints."
+          },
+          "x_toolmesh": {
+            "tool_id": "get_api_health_status",
+            "description": "Check operational health and latency of PayPal gateway endpoints.",
+            "parameters": [],
+            "risk_tier": "READ",
+            "dependencies": [],
+            "tags": [
+              "health",
+              "status",
+              "gateway"
+            ],
+            "examples": [
+              "Are PayPal invoicing APIs healthy right now?"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
